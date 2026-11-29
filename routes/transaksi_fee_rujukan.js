@@ -4,6 +4,7 @@ const router = express.Router();
 
 const Model_Transaksi = require('../model/Model_Transaksi');
 const connection = require('../config/database');
+const getCurrentBusinessPeriod = require('../helpers/businessPeriod');
 
 const BASE_URL = '/transaksi_fee_rujukan';
 
@@ -19,6 +20,18 @@ function queryAsync(sql, params = []) {
             resolve(rows);
         });
     });
+}
+
+async function getCurrentPeriodList() {
+    const { year, month } = getCurrentBusinessPeriod();
+
+    return queryAsync(
+        `SELECT *
+         FROM periode_fee_rujukan
+         WHERE tahun = ? AND bulan = ?
+         ORDER BY nomor_periode DESC`,
+        [year, month]
+    );
 }
 
 function createValidationError(message) {
@@ -83,6 +96,8 @@ function getPublicError(error, defaultMessage) {
         ERR_STATUS_INVALID: 'Status pembayaran tidak valid.',
         ERR_DATA_PENCAIRAN: 'Periode dan petugas pencair wajib dipilih.',
         ERR_PERIODE_NOT_FOUND: 'Periode anggaran tidak ditemukan.',
+        ERR_PERIODE_NOT_CURRENT:
+            'Pencairan hanya dapat menggunakan periode bulan dan tahun berjalan.',
         ERR_SALDO_TIDAK_CUKUP:
             'Saldo periode tidak mencukupi. Sisa anggaran harus tetap lebih dari Rp0.',
         ERR_TRANSAKSI_NOT_FOUND: 'Data transaksi tidak ditemukan.',
@@ -179,11 +194,7 @@ router.get('/', async (req, res, next) => {
         // 3. Data pilihan dropdown
         // ==========================================
 
-        const periode = await queryAsync(
-            `SELECT *
-             FROM periode_fee_rujukan
-             ORDER BY tahun DESC, bulan DESC, nomor_periode DESC`
-        );
+        const periode = await getCurrentPeriodList();
 
         const petugas = await queryAsync(
             `SELECT *
@@ -290,11 +301,7 @@ router.get('/create', async (req, res, next) => {
              ORDER BY nama_petugas ASC`
         );
 
-        const periode = await queryAsync(
-            `SELECT *
-             FROM periode_fee_rujukan
-             ORDER BY tahun DESC, bulan DESC, nomor_periode DESC`
-        );
+        const periode = await getCurrentPeriodList();
 
         res.render('transaksi_fee_rujukan/create', {
             perujuk,

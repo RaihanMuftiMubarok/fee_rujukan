@@ -1,5 +1,29 @@
 const connection = require('../config/database');
 
+function queryAsync(conn, sql, params = []) {
+    return new Promise((resolve, reject) => {
+        conn.query(sql, params, (err, result) => {
+            if (err) return reject(err);
+            resolve(result);
+        });
+    });
+}
+
+function getConnection() {
+    return new Promise((resolve, reject) => {
+        connection.getConnection((err, conn) => {
+            if (err) return reject(err);
+            resolve(conn);
+        });
+    });
+}
+
+function createError(code, message) {
+    const error = new Error(message);
+    error.code = code;
+    return error;
+}
+
 class Model_Periode {
 
     static async getAll() {
@@ -50,16 +74,89 @@ class Model_Periode {
     }
 
     static async Update(id, Data) {
-        return new Promise((resolve, reject) => {
-            connection.query(
-                'UPDATE periode_fee_rujukan SET ? WHERE id_periode = ?',
-                [Data, id],
-                (err, result) => {
+        const conn = await getConnection();
+        let transactionStarted = false;
+
+        try {
+            await new Promise((resolve, reject) => {
+                conn.beginTransaction(err => {
                     if (err) return reject(err);
-                    resolve(result);
-                }
+                    resolve();
+                });
+            });
+            transactionStarted = true;
+
+            const currentRows = await queryAsync(
+                conn,
+                `SELECT tahun, bulan
+                 FROM periode_fee_rujukan
+                 WHERE id_periode = ?
+                 FOR UPDATE`,
+                [id]
             );
-        });
+
+            if (currentRows.length === 0) {
+                throw createError(
+                    'ERR_PERIODE_NOT_FOUND',
+                    'Data periode tidak ditemukan.'
+                );
+            }
+
+            const bulanTahunBerubah =
+                Number(currentRows[0].tahun) !== Number(Data.tahun) ||
+                Number(currentRows[0].bulan) !== Number(Data.bulan);
+
+            if (bulanTahunBerubah) {
+                const transaksiRows = await queryAsync(
+                    conn,
+                    `SELECT COUNT(*) AS total
+                     FROM transaksi_fee_rujukan
+                     WHERE id_periode = ?
+                     AND status_pembayaran = 'ONSITE'`,
+                    [id]
+                );
+
+                if (Number(transaksiRows[0].total) > 0) {
+                    throw createError(
+                        'ERR_PERIODE_HAS_TRANSACTIONS',
+                        'Bulan dan tahun periode tidak dapat diubah karena sudah memiliki transaksi ONSITE.'
+                    );
+                }
+            }
+
+            const result = await queryAsync(
+                conn,
+                'UPDATE periode_fee_rujukan SET ? WHERE id_periode = ?',
+                [Data, id]
+            );
+
+            await new Promise((resolve, reject) => {
+                conn.commit(err => {
+                    if (err) return reject(err);
+                    resolve();
+                });
+            });
+            transactionStarted = false;
+
+            return result;
+        } catch (error) {
+            if (transactionStarted) {
+                try {
+                    await new Promise((resolve, reject) => {
+                        conn.rollback(err => {
+                            if (err) return reject(err);
+                            resolve();
+                        });
+                    });
+                } catch (rollbackError) {
+                    console.error('Gagal melakukan rollback:', rollbackError);
+                }
+            }
+
+            throw error;
+        } finally {
+            conn.release();
+        }
     }
 
     static async Delete(id) {

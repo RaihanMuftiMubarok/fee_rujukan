@@ -329,6 +329,11 @@ router.post("/update/:id", async (req, res) => {
             return res.redirect(`/periode/edit/${id}`);
         }
 
+        if (error.code === 'ERR_PERIODE_HAS_TRANSACTIONS') {
+            req.flash("error", error.message);
+            return res.redirect(`/periode/edit/${id}`);
+        }
+
         req.flash("error", "Gagal mengupdate data periode.");
         return res.redirect(`/periode/edit/${id}`);
     }

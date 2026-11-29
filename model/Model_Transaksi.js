@@ -1,5 +1,6 @@
 
 const connection = require('../config/database');
+const getCurrentBusinessPeriod = require('../helpers/businessPeriod');
 
 // ======================================================
 // HELPER DATABASE
@@ -170,7 +171,7 @@ async function checkBudget(conn, id_periode, nominal_fee) {
 
     const periode = await queryAsync(
         conn,
-        `SELECT id_periode, uang_muka
+        `SELECT id_periode, tahun, bulan, uang_muka
          FROM periode_fee_rujukan
          WHERE id_periode = ?
          FOR UPDATE`,
@@ -181,6 +182,18 @@ async function checkBudget(conn, id_periode, nominal_fee) {
         throw createError(
             'ERR_PERIODE_NOT_FOUND',
             'Periode anggaran tidak ditemukan.'
+        );
+    }
+
+    const currentPeriod = getCurrentBusinessPeriod();
+
+    if (
+        Number(periode[0].tahun) !== currentPeriod.year ||
+        Number(periode[0].bulan) !== currentPeriod.month
+    ) {
+        throw createError(
+            'ERR_PERIODE_NOT_CURRENT',
+            'Pencairan hanya dapat menggunakan periode bulan dan tahun berjalan.'
         );
     }
 
