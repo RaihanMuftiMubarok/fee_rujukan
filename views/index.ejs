@@ -1,430 +1,410 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- [Head] start -->
 
 <head>
-    <meta charset="utf-8">
-    <title>Desa Kertasada</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="" name="keywords">
-    <meta content="" name="description">
-
-    <!-- Favicon -->
+ <title>Fee Rujukan</title>
+<!-- [Meta] -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="description" content="Mantis is made using Bootstrap 5 design framework. Download the free admin template & use it for your project.">
+<meta name="keywords" content="Mantis, Dashboard UI Kit, Bootstrap 5, Admin Template, Admin Dashboard, CRM, CMS, Bootstrap Admin Template">
+<meta name="author" content="CodedThemes">
+   <!-- Favicon -->
     <link href="img/favicon.ico" rel="icon">
+    <link rel="icon" type="image/x-icon" href="/sneat/assets/img/favicon/favicon.ico" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<!-- [Favicon] icon -->
+<link rel="icon" href="/mantis/dist/assets/images/favicon.svg" type="image/x-icon">
+<!-- [Google Font] Family -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" id="main-font-link">
+<!-- [Tabler Icons] https://tablericons.com -->
+<link rel="stylesheet" href="/mantis/dist/assets/fonts/tabler-icons.min.css" >
+<!-- [Feather Icons] https://feathericons.com -->
+<link rel="stylesheet" href="/mantis/dist/assets/fonts/feather.css" >
+<!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+<link rel="stylesheet" href="/mantis/dist/assets/fonts/fontawesome.css" >
+<!-- [Material Icons] https://fonts.google.com/icons -->
+<link rel="stylesheet" href="/mantis/dist/assets/fonts/material.css" >
+<!-- [Template CSS Files] -->
+<link rel="stylesheet" href="/mantis/dist/assets/css/style.css" id="main-style-link" >
+<link rel="stylesheet" href="/mantis/dist/assets/css/style-preset.css" >
 
-    <!-- Google Web Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap"
-        rel="stylesheet">
-
-    <!-- Icon Font Stylesheet -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- Libraries Stylesheet -->
-    <link href="../elearning/lib/animate/animate.min.css" rel="stylesheet">
-    <link href="../elearning/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
-
-    <!-- Customized Bootstrap Stylesheet -->
-    <link href="../elearning/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Template Stylesheet -->
-    <link href="../elearning/css/style.css" rel="stylesheet">
-    <style>
-        body {
-            overflow-x: hidden;
-
-        }
-
-        .dropdown-sid {
-            position: static !important;
-        }
-
-        @media (min-width: 992px) {
-            .dropdown-sid {
-                position: absolute !important;
-                right: 0;
-                left: auto;
-            }
-        }
-
-        .animate-scroll {
-            display: inline-block;
-            white-space: nowrap;
-            position: relative;
-            animation: scrollText 20s linear infinite;
-        }
-
-        @keyframes scrollText {
-            0% {
-                transform: translateX(100%);
-            }
-
-            100% {
-                transform: translateX(-100%);
-            }
-        }
-
-        /* Hentikan animasi saat di-hover */
-        .animate-scroll:hover {
-            animation-play-state: paused;
-        }
-
-        /* Batasi tinggi agar tidak terlalu besar */
-        .header-carousel {
-            max-height: 500px;
-        }
-
-        .carousel-image-wrapper {
-            width: 100%;
-            height: 500px;
-            /* atur tinggi seragam */
-            overflow: hidden;
-        }
-
-        .carousel-image-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            /* gambar akan menyesuaikan proporsi tanpa distorsi */
-        }
-
-        @media (max-width: 768px) {
-            .carousel-image-wrapper {
-                height: 300px;
-                /* tinggi lebih kecil di layar kecil */
-            }
-        }
-
-        /* berita */
-        .berita-img {
-            width: 100%;
-            height: 220px;
-            /* tinggi seragam */
-            object-fit: cover;
-            /* biar crop rapi, tidak melebar aneh */
-            border-radius: 5px;
-        }
-
-        .berita-judul {
-            min-height: 50px;
-            /* tinggi minimum biar sejajar */
-            max-height: 50px;
-            /* paksa tetap sama */
-            overflow: hidden;
-            /* sembunyikan yang lebih */
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            /* maksimal 2 baris */
-            -webkit-box-orient: vertical;
-        }
-
-        .course-item {
-            height: 100%;
-            /* biar semua card stretch sama */
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-
-
-        /* team */
-        .team-wrapper {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            /* posisi tombol + scroll container center */
-            gap: 10px;
-            position: relative;
-        }
-
-        .team-scroll {
-            display: flex;
-            gap: 1rem;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            padding-bottom: 10px;
-            -webkit-overflow-scrolling: touch;
-            scroll-behavior: smooth;
-        }
-
-        .team-scroll::-webkit-scrollbar {
-            display: none;
-        }
-
-        .team-item {
-            flex: 0 0 calc((100% - (1rem * 3)) / 4);
-            /* default desktop: 4 card */
-            scroll-snap-align: start;
-            border-radius: 8px;
-        }
-
-        .team-item .overflow-hidden {
-            width: 100%;
-            height: 250px;
-            /* tinggi seragam untuk semua card */
-            overflow: hidden;
-            border-top-left-radius: 8px;
-            border-top-right-radius: 8px;
-        }
-
-        .team-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            /* potong gambar biar penuh */
-            display: block;
-        }
-
-
-
-        /* Mobile: 2 card penuh */
-        @media (max-width: 768px) {
-            .team-item {
-                flex: 0 0 calc((100% - 1rem) / 2);
-            }
-        }
-
-        .scroll-btn {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 10;
-            background: rgba(0, 0, 0, 0.5);
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            cursor: pointer;
-            font-size: 18px;
-            border-radius: 50%;
-        }
-
-        .scroll-btn.left {
-            left: -15px;
-        }
-
-        .scroll-btn.right {
-            right: -15px;
-        }
-    </style>
 </head>
-
-<body>
-    <!-- Spinner Start -->
-    <div id="spinner"
-        class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-            <span class="sr-only">Loading...</span>
-        </div>
+<!-- [Head] end -->
+<!-- [Body] Start -->
+ 
+<!-- [ Pre-loader ] start -->
+<div class="loader-bg">
+  <div class="loader-track">
+    <div class="loader-fill"></div>
+  </div>
+</div>
+<!-- [ Pre-loader ] End -->
+ <!-- [ Sidebar Menu ] start -->
+<nav class="pc-sidebar">
+  <div class="navbar-wrapper">
+    <div class="m-header">
+      <a href="../dashboard/index.html" class="b-brand text-primary">
+        <!-- ========   Change your logo from here   ============ -->
+        <!-- <img src="../mantis/dist/assets/images/logo-dark.svg" class="img-fluid logo-lg" alt="logo"> -->
+         <h3>Fee Rujukan</h3>
+      </a>
     </div>
-    <!-- Spinner End -->
+    <div class="navbar-content">
+      <ul class="pc-navbar">
+        <!-- <li class="pc-item">
+          <a href="../dashboard/index.html" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-dashboard"></i></span>
+            <span class="pc-mtext">Dashboard</span>
+          </a>
+        </li> -->
+
+        <li class="pc-item pc-caption">
+          <label>UI Components</label>
+          <i class="ti ti-dashboard"></i>
+        </li>
+        <li class="pc-item pc-hasmenu">
+          <a href="#!" class="pc-link"><span class="pc-micon"><i class="ti ti-menu"></i></span><span class="pc-mtext">Master</span><span class="pc-arrow"><i data-feather="chevron-right"></i></span></a>
+          <ul class="pc-submenu">
+            <li class="pc-item <%= currentPath === '/perujuk' ? 'active' : '' %>">
+              <a class="pc-link" href="/perujuk">Perujuk</a>
+            </li>
+            <li class="pc-item <%= currentPath === '/petugas' ? 'active' : '' %>">
+              <a class="pc-link" href="/petugas">Petugas</a>
+            </li>
+            <li class="pc-item <%= currentPath === '/ruang' ? 'active' : '' %>">
+              <a class="pc-link" href="/ruang">Ruang</a>
+            </li>
+            <li class="pc-item <%= currentPath === '/dx' ? 'active' : '' %>">
+              <a class="pc-link" href="/dx">Diagnosa</a>
+            </li>
+            
+          </ul>
+        </li>
+
+        <li class="pc-item pc-caption">
+          <label>Anggaran dan Pencairan</label>
+          <i class="ti ti-news"></i>
+        </li>
+        <li class="pc-item">
+          <a href="/periode" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-calendar-event"></i></span>
+            <span class="pc-mtext">Periode </span>
+          </a>
+        </li>
+        <li class="pc-item">
+          <a href="/transaksi_fee_rujukan" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-wallet"></i></span>
+            <span class="pc-mtext">Transaksi Rujukan </span>
+          </a>
+        </li>
+
+        <li class="pc-item pc-caption">
+          <label>Pages</label>
+          <i class="ti ti-news"></i>
+        </li>
+        <li class="pc-item">
+          <a href="../pages/login.html" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-lock"></i></span>
+            <span class="pc-mtext">Login</span>
+          </a>
+        </li>
+        <li class="pc-item">
+          <a href="../pages/register.html" class="pc-link">
+            <span class="pc-micon"><i class="ti ti-user-plus"></i></span>
+            <span class="pc-mtext">Register</span>
+          </a>
+        </li>
 
 
-    <!-- Navbar Start -->
-    <nav class="navbar navbar-expand-lg bg-white navbar-light shadow sticky-top p-0">
-        <a href="/" class="navbar-brand d-flex align-items-center px-2 px-lg-4">
-
-            <img class="logo-header me-2" src="../images/logo.jpg" alt="Logo" style="width: 4rem;">
-            <span class="m-0 text-primary fs-4 fw-bold">Desa Kertasada</span>
-        </a>
-
-        <button type="button" class="navbar-toggler me-4" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarCollapse">
-            <div class="navbar-nav ms-auto p-4 p-lg-0">
-                <a href="/" class="nav-item nav-link active">Beranda</a>
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Profil</a>
-                    <div class="dropdown-menu fade-down m-0">
-                        <a href="/profil/users" class="dropdown-item">Profil Desa</a>
-                        <a href="/pemerintah_desa/users" class="dropdown-item">Pemerintah Desa</a>
-                        <a href="/anggota_bpd/users" class="dropdown-item">Data Anggota BPD</a>
-                        <a href="" class="dropdown-item">Data Lembaga Desa</a>
-                    </div>
-                </div>
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Berita</a>
-                    <div class="dropdown-menu fade-down m-0">
-                        <a href="/agenda/users" class="dropdown-item">Agenda</a>
-                        <a href="/berita/users" class="dropdown-item">Berita Desa</a>
-                    </div>
-                </div>
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link  dropdown-toggle" data-bs-toggle="dropdown">Produk Hukum</a>
-                    <div class="dropdown-menu fade-down m-0">
-                        <a href="/produk_hukum/users/peraturan_desa" class="dropdown-item ">Peraturan Desa</a>
-                        <a href="/produk_hukum/users/peraturan_kepala_desa" class="dropdown-item ">Peraturan Kepala
-                            Desa</a>
-                        <a href="/produk_hukum/users/keputusan_kepala_desa" class="dropdown-item">Keputusan Kepala
-                            Desa</a>
-                    </div>
-                </div>
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Layanan</a>
-                    <div class="dropdown-menu fade-down m-0 dropdown-sid">
-                        <a href="" class="dropdown-item">Pelayanan Mandiri</a>
-                    </div>
-                </div>
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">PPID</a>
-                    <div class="dropdown-menu fade-down m-0 dropdown-sid">
-                        <a href="/keuangan/users/" class="dropdown-item">Info Pengelolaan Keuangan</a>
-                        <a href="/ppid/users/" class="dropdown-item">PPID Desa</a>
-                        <a href="/ppid/users/seputar_ppid" class="dropdown-item">Seputar PPID</a>
-                    </div>
-                </div>
-
-                <!-- <a href="contact.html" class="nav-item nav-link">Contact</a> -->
-            </div>
-            <!-- <a href="" class="btn btn-primary py-4 px-lg-5 d-none d-lg-block">Join Now<i class="fa fa-arrow-right ms-3"></i></a> -->
-        </div>
-    </nav>
-    <!-- Navbar End -->
-
-
-
-
-    <!-- Footer Start -->
-    <div class="container-fluid bg-dark text-light footer pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
-        <div class="container py-5">
-            <div class="row g-5">
-                <!-- Kolom 1: Logo dan Tentang Website -->
-                <div class="col-lg-3 col-md-6">
-                    <img src="../images/logo.png" alt="Logo Website" class="mb-3 mx-auto d-flex" style="width: 150px;">
-                    <p>Sistem Informasi Desa Kertasada adalah portal informasi publik dan layanan online untuk
-                        masyarakat Desa Kertasada.</p>
-                </div>
-
-                <!-- Kolom 2: Tautan Utama -->
-                <div class="col-lg-3 col-md-6">
-                    <h4 class="text-white mb-3">Tautan Utama</h4>
-                    <a class="btn btn-link" href="/">Beranda</a>
-                    <a class="btn btn-link" href="/profil">Profil</a>
-                    <a class="btn btn-link" href="/berita">Berita</a>
-                    <a class="btn btn-link" href="/produk-hukum">Produk Hukum</a>
-                    <a class="btn btn-link" href="/layanan">Layanan</a>
-                    <a class="btn btn-link" href="/sid">SID</a>
-                </div>
-
-                <!-- Kolom 3: Hubungi Kami -->
-                <div class="col-lg-3 col-md-6">
-                    <h4 class="text-white mb-3">Hubungi Kami</h4>
-                    <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+62 852-3311-8970</p>
-                    <p class="mb-2"><i class="fa fa-envelope me-3"></i>kertasada@example.com</p>
-                    <div class="d-flex pt-2">
-                        <a class="btn btn-outline-light btn-social" href="https://wa.me/6287798098663"><i
-                                class="fab fa-whatsapp"></i></a>
-                        <a class="btn btn-outline-light btn-social"
-                            href="https://www.instagram.com/pemdes_kertasada?igsh=ejdxZ3Jiazh5YTNo"><i
-                                class="fab fa-instagram"></i></a>
-                        <!-- <a class="btn btn-outline-light btn-social" href="#"><i class="fab fa-tiktok"></i></a> -->
-                        <a class="btn btn-outline-light btn-social"
-                            href="https://www.facebook.com/profile.php?id=100094012624083&mibextid=rS40aB7S9Ucbxw6v"><i
-                                class="fab fa-facebook"></i></a>
-                        <a class="btn btn-outline-light btn-social" href="http://www.youtube.com/@kertasada"><i
-                                class="fab fa-youtube"></i></a>
-                    </div>
-                </div>
-
-                <!-- Kolom 4: Alamat -->
-                <div class="col-lg-3 col-md-6">
-                    <h4 class="text-white mb-3">Alamat</h4>
-                    <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>Jalan Yos Sudarso No.202 Sumenep
-                        Desa Desa Kertasada, Kecamatan Kalianget, Kabupaten Sumenep
-
-                        Provinsi Jawa Timur, 69471</p>
-
-                </div>
-            </div>
-        </div>
-
-        <div class="container">
-            <div class="copyright">
-                <div class="row">
-                    <div class="col-md-12 text-center text-md-center mb-3 mb-md-0">
-                        &copy; 2025 Website Resmi <a class="border-bottom" href="#">Desa Kertasada</a>. All Rights
-                        Reserved.
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
-    <!-- Footer End -->
+  </div>
+</nav>
+<!-- [ Sidebar Menu ] end --> <!-- [ Header Topbar ] start -->
+<header class="pc-header">
+  <div class="header-wrapper"> <!-- [Mobile Media Block] start -->
+<div class="me-auto pc-mob-drp">
+  <ul class="list-unstyled">
+    <!-- ======= Menu collapse Icon ===== -->
+    <li class="pc-h-item pc-sidebar-collapse">
+      <a href="#" class="pc-head-link ms-0" id="sidebar-hide">
+        <i class="ti ti-menu-2"></i>
+      </a>
+    </li>
+    <li class="pc-h-item pc-sidebar-popup">
+      <a href="#" class="pc-head-link ms-0" id="mobile-collapse">
+        <i class="ti ti-menu-2"></i>
+      </a>
+    </li>
+    <li class="dropdown pc-h-item d-inline-flex d-md-none">
+      <a
+        class="pc-head-link dropdown-toggle arrow-none m-0"
+        data-bs-toggle="dropdown"
+        href="#"
+        role="button"
+        aria-haspopup="false"
+        aria-expanded="false"
+      >
+        <i class="ti ti-search"></i>
+      </a>
+      <div class="dropdown-menu pc-h-dropdown drp-search">
+        <form class="px-3">
+          <div class="form-group mb-0 d-flex align-items-center">
+            <i data-feather="search"></i>
+            <input type="search" class="form-control border-0 shadow-none" placeholder="Search here. . .">
+          </div>
+        </form>
+      </div>
+    </li>
+    <li class="pc-h-item d-none d-md-inline-flex">
+      <form class="header-search">
+        <i data-feather="search" class="icon-search"></i>
+        <input type="search" class="form-control" placeholder="Search here. . .">
+      </form>
+    </li>
+  </ul>
+</div>
+<!-- [Mobile Media Block end] -->
+<div class="ms-auto">
+  <ul class="list-unstyled">
+    <li class="dropdown pc-h-item">
+      <a
+        class="pc-head-link dropdown-toggle arrow-none me-0"
+        data-bs-toggle="dropdown"
+        href="#"
+        role="button"
+        aria-haspopup="false"
+        aria-expanded="false"
+      >
+        <i class="ti ti-mail"></i>
+      </a>
+      <div class="dropdown-menu dropdown-notification dropdown-menu-end pc-h-dropdown">
+        <div class="dropdown-header d-flex align-items-center justify-content-between">
+          <h5 class="m-0">Message</h5>
+          <a href="#!" class="pc-head-link bg-transparent"><i class="ti ti-x text-danger"></i></a>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-header px-0 text-wrap header-notification-scroll position-relative" style="max-height: calc(100vh - 215px)">
+          <div class="list-group list-group-flush w-100">
+            <a class="list-group-item list-group-item-action">
+              <div class="d-flex">
+                <div class="flex-shrink-0">
+                  <img src="../mantis/dist/assets/images/user/avatar-2.jpg" alt="user-image" class="user-avtar">
+                </div>
+                <div class="flex-grow-1 ms-1">
+                  <span class="float-end text-muted">3:00 AM</span>
+                  <p class="text-body mb-1">It's <b>Cristina danny's</b> birthday today.</p>
+                  <span class="text-muted">2 min ago</span>
+                </div>
+              </div>
+            </a>
+            <a class="list-group-item list-group-item-action">
+              <div class="d-flex">
+                <div class="flex-shrink-0">
+                  <img src="../mantis/dist/assets/images/user/avatar-1.jpg" alt="user-image" class="user-avtar">
+                </div>
+                <div class="flex-grow-1 ms-1">
+                  <span class="float-end text-muted">6:00 PM</span>
+                  <p class="text-body mb-1"><b>Aida Burg</b> commented your post.</p>
+                  <span class="text-muted">5 August</span>
+                </div>
+              </div>
+            </a>
+            <a class="list-group-item list-group-item-action">
+              <div class="d-flex">
+                <div class="flex-shrink-0">
+                  <img src="../mantis/dist/assets/images/user/avatar-3.jpg" alt="user-image" class="user-avtar">
+                </div>
+                <div class="flex-grow-1 ms-1">
+                  <span class="float-end text-muted">2:45 PM</span>
+                  <p class="text-body mb-1"><b>There was a failure to your setup.</b></p>
+                  <span class="text-muted">7 hours ago</span>
+                </div>
+              </div>
+            </a>
+            <a class="list-group-item list-group-item-action">
+              <div class="d-flex">
+                <div class="flex-shrink-0">
+                  <img src="../mantis/dist/assets/images/user/avatar-4.jpg" alt="user-image" class="user-avtar">
+                </div>
+                <div class="flex-grow-1 ms-1">
+                  <span class="float-end text-muted">9:10 PM</span>
+                  <p class="text-body mb-1"><b>Cristina Danny </b> invited to join <b> Meeting.</b></p>
+                  <span class="text-muted">Daily scrum meeting time</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="text-center py-2">
+          <a href="#!" class="link-primary">View all</a>
+        </div>
+      </div>
+    </li>
+    <li class="dropdown pc-h-item header-user-profile">
+      <a
+        class="pc-head-link dropdown-toggle arrow-none me-0"
+        data-bs-toggle="dropdown"
+        href="#"
+        role="button"
+        aria-haspopup="false"
+        data-bs-auto-close="outside"
+        aria-expanded="false"
+      >
+        <img src="../mantis/dist/assets/images/user/avatar-2.jpg" alt="user-image" class="user-avtar">
+        <span>Stebin Ben</span>
+      </a>
+      <div class="dropdown-menu dropdown-user-profile dropdown-menu-end pc-h-dropdown">
+        <div class="dropdown-header">
+          <div class="d-flex mb-1">
+            <div class="flex-shrink-0">
+              <img src="../mantis/dist/assets/images/user/avatar-2.jpg" alt="user-image" class="user-avtar wid-35">
+            </div>
+            <div class="flex-grow-1 ms-3">
+              <h6 class="mb-1">Stebin Ben</h6>
+              <span>UI/UX Designer</span>
+            </div>
+            <a href="#!" class="pc-head-link bg-transparent"><i class="ti ti-power text-danger"></i></a>
+          </div>
+        </div>
+        <ul class="nav drp-tabs nav-fill nav-tabs" id="mydrpTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link active"
+              id="drp-t1"
+              data-bs-toggle="tab"
+              data-bs-target="#drp-tab-1"
+              type="button"
+              role="tab"
+              aria-controls="drp-tab-1"
+              aria-selected="true"
+              ><i class="ti ti-user"></i> Profile</button
+            >
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              id="drp-t2"
+              data-bs-toggle="tab"
+              data-bs-target="#drp-tab-2"
+              type="button"
+              role="tab"
+              aria-controls="drp-tab-2"
+              aria-selected="false"
+              ><i class="ti ti-settings"></i> Setting</button
+            >
+          </li>
+        </ul>
+        <div class="tab-content" id="mysrpTabContent">
+          <div class="tab-pane fade show active" id="drp-tab-1" role="tabpanel" aria-labelledby="drp-t1" tabindex="0">
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-edit-circle"></i>
+              <span>Edit Profile</span>
+            </a>
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-user"></i>
+              <span>View Profile</span>
+            </a>
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-clipboard-list"></i>
+              <span>Social Profile</span>
+            </a>
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-wallet"></i>
+              <span>Billing</span>
+            </a>
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-power"></i>
+              <span>Logout</span>
+            </a>
+          </div>
+          <div class="tab-pane fade" id="drp-tab-2" role="tabpanel" aria-labelledby="drp-t2" tabindex="0">
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-help"></i>
+              <span>Support</span>
+            </a>
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-user"></i>
+              <span>Account Settings</span>
+            </a>
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-lock"></i>
+              <span>Privacy Center</span>
+            </a>
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-messages"></i>
+              <span>Feedback</span>
+            </a>
+            <a href="#!" class="dropdown-item">
+              <i class="ti ti-list"></i>
+              <span>History</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </li>
+  </ul>
+</div>
+ </div>
+</header>
+<!-- [ Header ] end -->
 
 
 
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+  <footer class="pc-footer">
+  <div class="footer-wrapper container-fluid">
+    <div class="row">
+      <div class="col-sm my-1">
+        <p class="m-0"
+          >© 2026 Fee Rujukan • REY<a href="https://themeforest.net/user/codedthemes" target="_blank"></a>  <a href="https://themewagon.com/"></a>.</p
+        >
+      </div>
+      <div class="col-auto my-1">
+        <ul class="list-inline footer-link mb-0">
+          <li class="list-inline-item"><a href="/index.html">Home</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer><!-- Required Js -->
+<!-- Required Js -->
+<script src="/mantis/dist/assets/js/plugins/popper.min.js"></script>
+<script src="/mantis/dist/assets/js/plugins/simplebar.min.js"></script>
+<script src="/mantis/dist/assets/js/plugins/bootstrap.min.js"></script>
+<script src="/mantis/dist/assets/js/fonts/custom-font.js"></script>
+<script src="/mantis/dist/assets/js/pcoded.js"></script>
+<script src="/mantis/dist/assets/js/plugins/feather.min.js"></script>
 
 
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../elearning/lib/wow/wow.min.js"></script>
-    <script src="../elearning/lib/easing/easing.min.js"></script>
-    <script src="../elearning/lib/waypoints/waypoints.min.js"></script>
-    <script src="../elearning/lib/owlcarousel/owl.carousel.min.js"></script>
 
-    <!-- Template Javascript -->
-    <script src="../elearning/js/main.js"></script>
 
-    <script>
-        document.querySelectorAll('.team-wrapper').forEach((wrapper) => {
-            const scrollContainer = wrapper.querySelector('.team-scroll');
-            const btnLeft = wrapper.querySelector('.scroll-btn.left');
-            const btnRight = wrapper.querySelector('.scroll-btn.right');
-        
-            if (!scrollContainer || !btnLeft || !btnRight) return;
-        
-            // Hitung lebar card
-            function getCardWidth() {
-                const card = scrollContainer.querySelector('.team-item');
-                if (!card) return 0;
-                const style = window.getComputedStyle(card);
-                return card.offsetWidth + parseInt(style.marginRight);
-            }
-        
-            let cardWidth = getCardWidth();
-        
-            // Fungsi geser kanan
-            function scrollNext() {
-                if (scrollContainer.scrollLeft + scrollContainer.clientWidth >= scrollContainer.scrollWidth - 5) {
-                    scrollContainer.scrollTo({ left: 0, behavior: 'smooth' });
-                } else {
-                    scrollContainer.scrollBy({ left: cardWidth, behavior: 'smooth' });
-                }
-            }
-        
-            // Tombol kiri & kanan
-            btnLeft.addEventListener('click', () => {
-                if (scrollContainer.scrollLeft <= 0) {
-                    scrollContainer.scrollTo({ left: scrollContainer.scrollWidth, behavior: 'smooth' });
-                } else {
-                    scrollContainer.scrollBy({ left: -cardWidth, behavior: 'smooth' });
-                }
-            });
-        
-            btnRight.addEventListener('click', scrollNext);
-        
-            // Auto scroll
-            let autoScroll = setInterval(scrollNext, 3000);
-        
-            // Pause saat hover
-            scrollContainer.addEventListener('mouseenter', () => clearInterval(autoScroll));
-            scrollContainer.addEventListener('mouseleave', () => {
-                autoScroll = setInterval(scrollNext, 3000);
-            });
-        
-            // Recalculate saat resize
-            window.addEventListener('resize', () => {
-                cardWidth = getCardWidth();
-            });
-        });
-        </script>
-        
+  </script>
+   <script>
+       document.addEventListener('DOMContentLoaded', function () {
+   
+           if (!window.jQuery || !jQuery.fn.select2) {
+               console.error(
+                   'Select2 tidak tersedia. Periksa apakah jQuery sudah dimuat.'
+               );
+               return;
+           }
+   
+           jQuery('.searchable-select').select2({
+               width: '100%',
+               placeholder: 'Ketik untuk mencari...',
+               allowClear: false,
+               minimumResultsForSearch: 0
+           });
+   
+       });
+   </script>
+   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- [Page Specific JS] end -->
+   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
 
 </body>
 

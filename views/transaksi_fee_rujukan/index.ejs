@@ -451,6 +451,14 @@
 
                                                                             </button>
 
+                                                                            <% if (item.id_periode == null) { %>
+                                                                                <a
+                                                                                    href="/transaksi_fee_rujukan/edit/<%= item.id_fee %>"
+                                                                                    class="btn btn-sm btn-warning mb-1">
+                                                                                    <i class="ti ti-edit"></i>
+                                                                                </a>
+                                                                            <% } %>
+
                                                                             <!-- Tombol Hapus -->
                                                                             <form
                                                                                 action="/transaksi_fee_rujukan/delete/<%= item.id_fee %>"

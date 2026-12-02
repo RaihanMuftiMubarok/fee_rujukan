@@ -403,6 +403,76 @@ class Model_Transaksi {
         );
     }
 
+    static async UpdateOffsite(id, Data) {
+        const editableFields = [
+            'nama_pasien',
+            'no_rm',
+            'status_pasien',
+            'id_perujuk',
+            'id_ruang',
+            'tanggal_mrs',
+            'id_dx',
+            'nominal_fee',
+            'id_petugas_penerima',
+            'keterangan'
+        ];
+
+        const updateData = {};
+
+        for (const field of editableFields) {
+            if (Object.prototype.hasOwnProperty.call(Data, field)) {
+                updateData[field] = Data[field];
+            }
+        }
+
+        if (Object.keys(updateData).length !== editableFields.length) {
+            throw createError(
+                'ERR_UPDATE_FIELDS',
+                'Data transaksi tidak lengkap.'
+            );
+        }
+
+        toCents(updateData.nominal_fee);
+
+        return withTransaction(async conn => {
+            const transaksi = await queryAsync(
+                conn,
+                `SELECT status_pembayaran, id_periode
+                 FROM transaksi_fee_rujukan
+                 WHERE id_fee = ?
+                 FOR UPDATE`,
+                [id]
+            );
+
+            if (transaksi.length === 0) {
+                throw createError(
+                    'ERR_TRANSAKSI_NOT_FOUND',
+                    'Data transaksi tidak ditemukan.'
+                );
+            }
+
+            if (
+                transaksi[0].status_pembayaran !== 'OFFSITE' ||
+                transaksi[0].id_periode != null
+            ) {
+                throw createError(
+                    'ERR_TRANSAKSI_NOT_EDITABLE',
+                    'Hanya transaksi OFFSITE tanpa periode yang dapat diedit.'
+                );
+            }
+
+            return queryAsync(
+                conn,
+                `UPDATE transaksi_fee_rujukan
+                 SET ?
+                 WHERE id_fee = ?
+                 AND status_pembayaran = 'OFFSITE'
+                 AND id_periode IS NULL`,
+                [updateData, id]
+            );
+        });
+    }
+
 
     // --------------------------------------------------
     // Mencairkan transaksi OFFSITE menjadi ONSITE

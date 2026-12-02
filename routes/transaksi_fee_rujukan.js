@@ -103,11 +103,169 @@ function getPublicError(error, defaultMessage) {
         ERR_TRANSAKSI_NOT_FOUND: 'Data transaksi tidak ditemukan.',
         ERR_TRANSAKSI_SUDAH_CAIR:
             'Transaksi sudah dicairkan sebelumnya atau statusnya telah berubah.',
+        ERR_TRANSAKSI_NOT_EDITABLE:
+            'Hanya transaksi OFFSITE tanpa periode yang dapat diedit.',
+        ERR_UPDATE_FIELDS:
+            'Data transaksi tidak lengkap dan tidak dapat diperbarui.',
         ERR_UPDATE_FINANSIAL:
             'Data nominal dan pencairan tidak boleh diubah melalui proses update biasa.'
     };
 
     return messages[error.code] || defaultMessage;
+}
+
+async function buildTransactionData(body, existing = null) {
+    const nama_pasien = String(body.nama_pasien ?? '').trim();
+    const no_rm = String(body.no_rm ?? '').trim();
+    const status_pasien = String(body.status_pasien ?? '').trim().toUpperCase();
+    const tanggal_mrs = String(body.tanggal_mrs ?? '').trim();
+    const nominal_fee = String(body.nominal_fee ?? '').trim();
+    const keterangan = String(body.keterangan ?? '').trim();
+    const status_pembayaran = existing
+        ? 'OFFSITE'
+        : String(body.status_pembayaran ?? '').trim().toUpperCase();
+
+    if (!nama_pasien) {
+        throw createValidationError('Nama pasien wajib diisi.');
+    }
+
+    if (nama_pasien.length > 150) {
+        throw createValidationError('Nama pasien maksimal 150 karakter.');
+    }
+
+    if (no_rm.length > 50) {
+        throw createValidationError('Nomor RM maksimal 50 karakter.');
+    }
+
+    if (!['OFFSITE', 'ONSITE'].includes(status_pembayaran)) {
+        throw createValidationError('Status pembayaran tidak valid.');
+    }
+
+    if (
+        status_pasien &&
+        !['BPJS', 'UMUM', 'BPP'].includes(status_pasien)
+    ) {
+        throw createValidationError('Status pasien tidak valid.');
+    }
+
+    if (
+        !/^\d{1,13}(\.\d{1,2})?$/.test(nominal_fee) ||
+        Number(nominal_fee) <= 0
+    ) {
+        throw createValidationError(
+            'Nominal fee harus berupa angka lebih besar dari nol.'
+        );
+    }
+
+    if (!validDateOnly(tanggal_mrs)) {
+        throw createValidationError('Tanggal MRS tidak valid.');
+    }
+
+    const id_perujuk = normalizeId(body.id_perujuk, 'Perujuk', true);
+    const id_ruang = normalizeId(body.id_ruang, 'Ruang');
+    const id_dx = normalizeId(body.id_dx, 'Diagnosis');
+    const id_petugas_penerima = normalizeId(
+        body.id_petugas_penerima,
+        'Petugas penerima'
+    );
+
+    const masterSelections = [
+        {
+            id: id_perujuk,
+            previousId: existing && existing.id_perujuk,
+            label: 'Perujuk',
+            sql: `SELECT id_perujuk
+                  FROM master_perujuk
+                  WHERE id_perujuk = ? AND status_aktif = 1`
+        },
+        {
+            id: id_ruang,
+            previousId: existing && existing.id_ruang,
+            label: 'Ruang',
+            sql: `SELECT id_ruang
+                  FROM master_ruang
+                  WHERE id_ruang = ? AND status_aktif = 1`
+        },
+        {
+            id: id_dx,
+            previousId: existing && existing.id_dx,
+            label: 'Diagnosis',
+            sql: `SELECT id_dx
+                  FROM master_dx
+                  WHERE id_dx = ? AND status_aktif = 1`
+        },
+        {
+            id: id_petugas_penerima,
+            previousId: existing && existing.id_petugas_penerima,
+            label: 'Petugas penerima',
+            sql: `SELECT id_petugas
+                  FROM master_petugas
+                  WHERE id_petugas = ? AND status_aktif = 1`
+        }
+    ];
+
+    for (const selection of masterSelections) {
+        if (
+            selection.id &&
+            String(selection.id) !== String(selection.previousId ?? '')
+        ) {
+            await getActiveRow(
+                selection.sql,
+                selection.id,
+                selection.label
+            );
+        }
+    }
+
+    return {
+        nama_pasien,
+        no_rm: no_rm || null,
+        status_pasien: status_pasien || null,
+        id_perujuk,
+        id_ruang,
+        tanggal_mrs: tanggal_mrs || null,
+        id_dx,
+        nominal_fee,
+        id_petugas_penerima,
+        status_pembayaran,
+        keterangan: keterangan || null
+    };
+}
+
+async function getTransactionFormOptions(transaksi = null) {
+    const perujuk = await queryAsync(
+        `SELECT *
+         FROM master_perujuk
+         WHERE status_aktif = 1 OR id_perujuk = ?
+         ORDER BY nama_perujuk ASC`,
+        [transaksi ? transaksi.id_perujuk : null]
+    );
+
+    const ruang = await queryAsync(
+        `SELECT *
+         FROM master_ruang
+         WHERE status_aktif = 1 OR id_ruang = ?
+         ORDER BY nama_ruang ASC`,
+        [transaksi ? transaksi.id_ruang : null]
+    );
+
+    const dx = await queryAsync(
+        `SELECT *
+         FROM master_dx
+         WHERE status_aktif = 1 OR id_dx = ?
+         ORDER BY kode_dx ASC`,
+        [transaksi ? transaksi.id_dx : null]
+    );
+
+    const petugas = await queryAsync(
+        `SELECT *
+         FROM master_petugas
+         WHERE status_aktif = 1 OR id_petugas = ?
+         ORDER BY nama_petugas ASC`,
+        [transaksi ? transaksi.id_petugas_penerima : null]
+    );
+
+    return { perujuk, ruang, dx, petugas };
 }
 
 
@@ -273,33 +431,8 @@ router.get('/', async (req, res, next) => {
 router.get('/create', async (req, res, next) => {
     try {
 
-        const perujuk = await queryAsync(
-            `SELECT *
-             FROM master_perujuk
-             WHERE status_aktif = 1
-             ORDER BY nama_perujuk ASC`
-        );
-
-        const ruang = await queryAsync(
-            `SELECT *
-             FROM master_ruang
-             WHERE status_aktif = 1
-             ORDER BY nama_ruang ASC`
-        );
-
-        const dx = await queryAsync(
-            `SELECT *
-             FROM master_dx
-             WHERE status_aktif = 1
-             ORDER BY kode_dx ASC`
-        );
-
-        const petugas = await queryAsync(
-            `SELECT *
-             FROM master_petugas
-             WHERE status_aktif = 1
-             ORDER BY nama_petugas ASC`
-        );
+        const { perujuk, ruang, dx, petugas } =
+            await getTransactionFormOptions();
 
         const periode = await getCurrentPeriodList();
 
@@ -309,12 +442,56 @@ router.get('/create', async (req, res, next) => {
             dx,
             petugas,
             periode,
+            transaction: null,
 
             error: req.flash('error')
         });
 
     } catch (error) {
         console.error('Error load form create transaksi:', error);
+        next(error);
+    }
+});
+
+router.get('/edit/:id', async (req, res, next) => {
+    try {
+        const id_fee = String(req.params.id ?? '').trim();
+
+        if (!/^[1-9]\d*$/.test(id_fee)) {
+            throw createValidationError('ID transaksi tidak valid.');
+        }
+
+        const transaction = await Model_Transaksi.getById(id_fee);
+
+        if (!transaction) {
+            req.flash('error', 'Data transaksi tidak ditemukan.');
+            return res.redirect(BASE_URL);
+        }
+
+        if (
+            transaction.status_pembayaran !== 'OFFSITE' ||
+            transaction.id_periode != null
+        ) {
+            req.flash(
+                'error',
+                'Hanya transaksi OFFSITE tanpa periode yang dapat diedit.'
+            );
+            return res.redirect(BASE_URL);
+        }
+
+        const { perujuk, ruang, dx, petugas } =
+            await getTransactionFormOptions(transaction);
+
+        res.render('transaksi_fee_rujukan/edit', {
+            perujuk,
+            ruang,
+            dx,
+            petugas,
+            transaction,
+            error: req.flash('error')
+        });
+    } catch (error) {
+        console.error('Error load form edit transaksi:', error);
         next(error);
     }
 });
@@ -327,170 +504,12 @@ router.get('/create', async (req, res, next) => {
 
 router.post('/store', async (req, res) => {
     try {
-
-        const nama_pasien = String(
-            req.body.nama_pasien ?? ''
-        ).trim();
-
-        const no_rm = String(
-            req.body.no_rm ?? ''
-        ).trim();
-
-        const status_pasien = String(
-            req.body.status_pasien ?? ''
-        ).trim().toUpperCase();
-
-        const tanggal_mrs = String(
-            req.body.tanggal_mrs ?? ''
-        ).trim();
-
-        const status_pembayaran = String(
-            req.body.status_pembayaran ?? ''
-        ).trim().toUpperCase();
-
-        const nominal_fee = String(
-            req.body.nominal_fee ?? ''
-        ).trim();
-
-        const keterangan = String(
-            req.body.keterangan ?? ''
-        ).trim();
-
-
-        // ----------------------------------------------
-        // Validasi data dasar
-        // ----------------------------------------------
-
-        if (!nama_pasien) {
-            throw createValidationError('Nama pasien wajib diisi.');
-        }
-
-        if (nama_pasien.length > 150) {
-            throw createValidationError('Nama pasien maksimal 150 karakter.');
-        }
-
-        if (no_rm.length > 50) {
-            throw createValidationError('Nomor RM maksimal 50 karakter.');
-        }
-
-        if (!['OFFSITE', 'ONSITE'].includes(status_pembayaran)) {
-            throw createValidationError('Status pembayaran tidak valid.');
-        }
-
-        // Status pasien sesuai pilihan pada form.
-        if (
-            status_pasien &&
-            !['BPJS', 'UMUM', 'BPP'].includes(status_pasien)
-        ) {
-            throw createValidationError('Status pasien tidak valid.');
-        }
-
-        // Nominal DECIMAL(15,2), wajib positif.
-        if (
-            !/^\d{1,13}(\.\d{1,2})?$/.test(nominal_fee) ||
-            Number(nominal_fee) <= 0
-        ) {
-            throw createValidationError(
-                'Nominal fee harus berupa angka lebih besar dari nol.'
-            );
-        }
-
-        if (!validDateOnly(tanggal_mrs)) {
-            throw createValidationError('Tanggal MRS tidak valid.');
-        }
-
-
-        // ----------------------------------------------
-        // Validasi ID dari form
-        // ----------------------------------------------
-
-        const id_perujuk = normalizeId(
-            req.body.id_perujuk,
-            'Perujuk',
-            true
-        );
-
-        const id_ruang = normalizeId(
-            req.body.id_ruang,
-            'Ruang'
-        );
-
-        const id_dx = normalizeId(
-            req.body.id_dx,
-            'Diagnosis'
-        );
-
-        const id_petugas_penerima = normalizeId(
-            req.body.id_petugas_penerima,
-            'Petugas penerima'
-        );
-
-
-        // ----------------------------------------------
-        // Validasi master perujuk
-        // ----------------------------------------------
-
-        const perujuk = await getActiveRow(
-            `SELECT id_perujuk, nama_perujuk, nama_perujuk_excel
-             FROM master_perujuk
-             WHERE id_perujuk = ?
-             AND status_aktif = 1`,
-            id_perujuk,
-            'Perujuk'
-        );
-
-
-        // ----------------------------------------------
-        // Validasi master ruang
-        // ----------------------------------------------
-
-        const ruang = await getActiveRow(
-            `SELECT id_ruang, nama_ruang
-             FROM master_ruang
-             WHERE id_ruang = ?
-             AND status_aktif = 1`,
-            id_ruang,
-            'Ruang'
-        );
-
-
-        // ----------------------------------------------
-        // Validasi master diagnosis
-        // ----------------------------------------------
-
-        const dx = await getActiveRow(
-            `SELECT id_dx, kode_dx, nama_kategori
-             FROM master_dx
-             WHERE id_dx = ?
-             AND status_aktif = 1`,
-            id_dx,
-            'Diagnosis'
-        );
-
-
-        // ----------------------------------------------
-        // Validasi petugas penerima
-        // ----------------------------------------------
-
-        const petugasPenerima = await getActiveRow(
-            `SELECT id_petugas, nama_petugas
-             FROM master_petugas
-             WHERE id_petugas = ?
-             AND status_aktif = 1`,
-            id_petugas_penerima,
-            'Petugas penerima'
-        );
-
-
-        // ----------------------------------------------
-        // Persiapkan data pencairan
-        // ----------------------------------------------
+        const Data = await buildTransactionData(req.body);
 
         let id_periode = null;
         let id_petugas_pencair = null;
-        let petugasPencair = null;
 
-        if (status_pembayaran === 'ONSITE') {
+        if (Data.status_pembayaran === 'ONSITE') {
 
             id_periode = normalizeId(
                 req.body.id_periode,
@@ -504,7 +523,7 @@ router.post('/store', async (req, res) => {
                 true
             );
 
-            petugasPencair = await getActiveRow(
+            await getActiveRow(
                 `SELECT id_petugas, nama_petugas
                  FROM master_petugas
                  WHERE id_petugas = ?
@@ -514,36 +533,9 @@ router.post('/store', async (req, res) => {
             );
         }
 
+        Data.id_periode = id_periode;
+        Data.id_petugas_pencair = id_petugas_pencair;
 
-        // ----------------------------------------------
-        // Data yang akan disimpan
-        // ----------------------------------------------
-
-        const Data = {
-            nama_pasien,
-            no_rm: no_rm || null,
-            status_pasien: status_pasien || null,
-
-            id_perujuk,
-            id_ruang,
-            tanggal_mrs: tanggal_mrs || null,
-            id_dx,
-
-            nominal_fee,
-
-            id_petugas_penerima,
-
-            status_pembayaran,
-
-            id_periode,
-            id_petugas_pencair,
-
-            keterangan: keterangan || null
-        };
-
-
-        // Store akan melakukan pemeriksaan saldo
-        // jika status_pembayaran adalah ONSITE.
         await Model_Transaksi.Store(Data);
 
         req.flash(
@@ -563,6 +555,48 @@ router.post('/store', async (req, res) => {
         );
 
         return res.redirect(`${BASE_URL}/create`);
+    }
+});
+
+router.post('/update/:id', async (req, res) => {
+    const id_fee = String(req.params.id ?? '').trim();
+
+    try {
+        if (!/^[1-9]\d*$/.test(id_fee)) {
+            throw createValidationError('ID transaksi tidak valid.');
+        }
+
+        const existing = await Model_Transaksi.getById(id_fee);
+
+        if (!existing) {
+            throw Object.assign(
+                new Error('Data transaksi tidak ditemukan.'),
+                { code: 'ERR_TRANSAKSI_NOT_FOUND' }
+            );
+        }
+
+        if (
+            existing.status_pembayaran !== 'OFFSITE' ||
+            existing.id_periode != null
+        ) {
+            throw Object.assign(
+                new Error('Transaksi tidak dapat diedit.'),
+                { code: 'ERR_TRANSAKSI_NOT_EDITABLE' }
+            );
+        }
+
+        const Data = await buildTransactionData(req.body, existing);
+        await Model_Transaksi.UpdateOffsite(id_fee, Data);
+
+        req.flash('success', 'Berhasil memperbarui transaksi OFFSITE.');
+        return res.redirect(BASE_URL);
+    } catch (error) {
+        console.error('Error update transaksi:', error);
+        req.flash(
+            'error',
+            getPublicError(error, 'Gagal memperbarui transaksi.')
+        );
+        return res.redirect(BASE_URL);
     }
 });
 

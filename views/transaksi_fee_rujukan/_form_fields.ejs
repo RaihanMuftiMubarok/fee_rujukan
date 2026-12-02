@@ -1,0 +1,177 @@
+<%
+    const formData = transaction || {};
+    const editing = Boolean(formData.id_fee);
+
+    function dateForInput(value) {
+        if (!value) return '';
+        if (value instanceof Date && !isNaN(value.getTime())) {
+            return [
+                value.getFullYear(),
+                String(value.getMonth() + 1).padStart(2, '0'),
+                String(value.getDate()).padStart(2, '0')
+            ].join('-');
+        }
+        return String(value).substring(0, 10);
+    }
+%>
+
+<h5 class="text-primary mb-3">Data Pasien</h5>
+
+<div class="row">
+    <div class="form-group col-md-6 mb-3">
+        <label for="nama_pasien">
+            Nama Pasien
+            <span class="text-danger">*</span>
+        </label>
+        <input type="text" class="form-control"
+            id="nama_pasien" name="nama_pasien"
+            placeholder="Masukkan nama pasien"
+            maxlength="150"
+            value="<%= formData.nama_pasien || '' %>"
+            required>
+    </div>
+
+    <div class="form-group col-md-6 mb-3">
+        <label for="no_rm">No. Rekam Medis (RM)</label>
+        <input type="text" class="form-control"
+            id="no_rm" name="no_rm"
+            placeholder="Contoh: 135600"
+            maxlength="50"
+            value="<%= formData.no_rm || '' %>">
+    </div>
+</div>
+
+<div class="row">
+    <div class="form-group col-md-4 mb-3">
+        <label for="status_pasien">Status Pasien</label>
+        <select class="form-control" id="status_pasien" name="status_pasien">
+            <% if (editing) { %>
+                <option value=""
+                    <%= !formData.status_pasien ? 'selected' : '' %>>
+                    -- Pilih Status Pasien --
+                </option>
+            <% } %>
+            <option value="BPJS"
+                <%= editing
+                    ? (formData.status_pasien === 'BPJS' ? 'selected' : '')
+                    : (!formData.status_pasien || formData.status_pasien === 'BPJS' ? 'selected' : '') %>>
+                BPJS
+            </option>
+            <option value="UMUM"
+                <%= formData.status_pasien === 'UMUM' ? 'selected' : '' %>>
+                UMUM
+            </option>
+            <option value="BPP"
+                <%= formData.status_pasien === 'BPP' ? 'selected' : '' %>>
+                BPP
+            </option>
+        </select>
+    </div>
+
+    <div class="form-group col-md-4 mb-3">
+        <label for="tanggal_mrs">Tanggal Masuk (MRS)</label>
+        <input type="date" class="form-control"
+            id="tanggal_mrs" name="tanggal_mrs"
+            value="<%= dateForInput(formData.tanggal_mrs) %>">
+    </div>
+
+    <div class="form-group col-md-4 mb-3">
+        <label for="id_ruang">Ruang Perawatan</label>
+        <select class="form-control" id="id_ruang" name="id_ruang">
+            <option value=""
+                <%= !formData.id_ruang ? 'selected' : '' %>>
+                -- Pilih Ruang --
+            </option>
+            <% ruang.forEach(r => { %>
+                <option value="<%= r.id_ruang %>"
+                    <%= String(formData.id_ruang || '') === String(r.id_ruang) ? 'selected' : '' %>>
+                    <%= r.nama_ruang %>
+                </option>
+            <% }) %>
+        </select>
+    </div>
+</div>
+
+<hr class="my-4">
+
+<h5 class="text-primary mb-3">Data Rujukan</h5>
+
+<div class="row">
+    <div class="form-group col-md-6 mb-3">
+        <label for="id_perujuk">
+            Nama Perujuk
+            <span class="text-danger">*</span>
+        </label>
+        <select class="form-control searchable-select"
+            id="id_perujuk" name="id_perujuk"
+            data-placeholder="Ketik nama perujuk untuk mencari..."
+            required>
+            <option value="" disabled
+                <%= !formData.id_perujuk ? 'selected' : '' %>>
+                -- Pilih Perujuk dari Master --
+            </option>
+            <% perujuk.forEach(p => { %>
+                <option value="<%= p.id_perujuk %>"
+                    <%= String(formData.id_perujuk || '') === String(p.id_perujuk) ? 'selected' : '' %>>
+                    <%= p.nama_perujuk %> (<%= p.jenis_perujuk %>)
+                </option>
+            <% }) %>
+        </select>
+    </div>
+
+    <div class="form-group col-md-6 mb-3">
+        <label for="id_dx">Diagnosa (DX)</label>
+        <select class="form-control" id="id_dx" name="id_dx">
+            <option value=""
+                <%= !formData.id_dx ? 'selected' : '' %>>
+                -- Pilih Diagnosis --
+            </option>
+            <% dx.forEach(d => { %>
+                <option value="<%= d.id_dx %>"
+                    <%= String(formData.id_dx || '') === String(d.id_dx) ? 'selected' : '' %>>
+                    <%= d.kode_dx %> - <%= d.nama_kategori %>
+                </option>
+            <% }) %>
+        </select>
+    </div>
+</div>
+
+<div class="row">
+    <div class="form-group col-md-6 mb-3">
+        <label for="nominal_fee">
+            Nominal Fee (Rp)
+            <span class="text-danger">*</span>
+        </label>
+        <input type="number" class="form-control"
+            id="nominal_fee" name="nominal_fee"
+            placeholder="Contoh: 250000" min="1"
+            step="1"
+            value="<%= formData.nominal_fee || '' %>"
+            required>
+    </div>
+
+    <div class="form-group col-md-6 mb-3">
+        <label for="id_petugas_penerima">Petugas Penerima Rujukan</label>
+        <select class="form-control"
+            id="id_petugas_penerima" name="id_petugas_penerima">
+            <option value=""
+                <%= !formData.id_petugas_penerima ? 'selected' : '' %>>
+                -- Pilih Petugas Penerima --
+            </option>
+            <% petugas.forEach(pt => { %>
+                <option value="<%= pt.id_petugas %>"
+                    <%= String(formData.id_petugas_penerima || '') === String(pt.id_petugas) ? 'selected' : '' %>>
+                    <%= pt.nama_petugas %>
+                </option>
+            <% }) %>
+        </select>
+    </div>
+</div>
+
+<div class="form-group mb-3">
+    <label for="keterangan">Keterangan / Catatan</label>
+    <textarea class="form-control"
+        id="keterangan" name="keterangan"
+        rows="2"
+        placeholder="Catatan tambahan (opsional)"><%= formData.keterangan || '' %></textarea>
+</div>

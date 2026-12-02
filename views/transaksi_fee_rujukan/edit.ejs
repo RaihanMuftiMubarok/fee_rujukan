@@ -1,0 +1,74 @@
+<%- include('../partials/__head.ejs') %>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet">
+
+<style>
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-container--default .select2-selection--single {
+        height: 38px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 36px;
+        padding-left: 12px;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px;
+    }
+</style>
+
+<body>
+    <div class="container-scroller">
+        <%- include('../partials/__nav.ejs') %>
+
+        <section class="pc-container">
+            <div class="pc-content">
+                <div class="main-panel w-100">
+                    <div class="content-wrapper">
+                        <div class="col-md-12 grid-margin stretch-card">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title">Edit Transaksi Fee Rujukan Pasien</h4>
+                                    <p class="card-description">
+                                        Perubahan hanya tersedia untuk transaksi OFFSITE yang belum dicairkan.
+                                    </p>
+
+                                    <% if (typeof error !== 'undefined' && error.length > 0) { %>
+                                        <% error.forEach(msg => { %>
+                                            <div class="alert alert-danger alert-dismissible fade show">
+                                                <%= msg %>
+                                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                            </div>
+                                        <% }) %>
+                                    <% } %>
+
+                                    <div class="alert alert-info">
+                                        Status pembayaran:
+                                        <strong>OFFSITE (Belum Dicairkan)</strong>.
+                                        Status dan data pencairan tidak dapat diubah dari halaman edit.
+                                    </div>
+
+                                    <form action="/transaksi_fee_rujukan/update/<%= transaction.id_fee %>"
+                                        method="POST" class="forms-sample">
+                                        <%- include('./_form_fields.ejs') %>
+
+                                        <button type="submit" class="btn btn-primary mr-2">Simpan Perubahan</button>
+                                        <a href="/transaksi_fee_rujukan" class="btn btn-light">Batal</a>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <%- include('../partials/__foot.ejs') %>
+</body>
+</html>
