@@ -8,9 +8,9 @@ var session = require('express-session');
 const MemoryStore = require('session-memory-store')(session);
 
 
-var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
-var superusersRouter = require('./routes/superusers');
+// var indexRouter = require('./routes/index');
+// var usersRouter = require('./routes/users');
+// var superusersRouter = require('./routes/superusers');
 
 var perujukRouter = require('./routes/perujuk'); 
 var petugasRouter = require('./routes/petugas'); 
@@ -70,19 +70,31 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use('/', indexRouter);
-app.use('/users', usersRouter);
-app.use('/superusers', superusersRouter);
+// app.use('/', indexRouter);
+// app.use('/users', usersRouter);
+// app.use('/superusers', superusersRouter);
 
-app.use('/perujuk', perujukRouter);
-app.use('/petugas', petugasRouter);
-app.use('/ruang', ruangRouter);
-app.use('/dx', dxRouter);
-app.use('/periode', periodeRouter);
-app.use('/transaksi_fee_rujukan', transaksi_fee_rujukanRouter);
-app.use('/', resetRouter);
+// app.use('/perujuk', perujukRouter);
+// app.use('/petugas', petugasRouter);
+// app.use('/ruang', ruangRouter);
+// app.use('/dx', dxRouter);
+// app.use('/periode', periodeRouter);
+// app.use('/transaksi_fee_rujukan', transaksi_fee_rujukanRouter);
+// app.use('/', resetRouter);
 
+const authRouter = require('./routes/auth');
+const { requireActiveUser, requireRole } = require('./middleware/auth');
 
+// Pasang route auth publik
+app.use('/', authRouter);
+
+// Contoh proteksi route sesuai role (sesuaikan dengan kebutuhan FO, SDI, dan IT)
+app.use('/transaksi_fee_rujukan', requireActiveUser, requireRole('fo', 'sdi', 'it'), transaksi_fee_rujukanRouter);
+app.use('/periode', requireActiveUser, requireRole('fo', 'sdi', 'it'), periodeRouter);
+app.use('/perujuk', requireActiveUser, requireRole('fo', 'sdi', 'it'), perujukRouter);
+app.use('/petugas', requireActiveUser, requireRole('fo', 'sdi', 'it'), petugasRouter);
+app.use('/ruang', requireActiveUser, requireRole('fo', 'sdi', 'it'), ruangRouter);
+app.use('/dx', requireActiveUser, requireRole('fo', 'sdi', 'it'), dxRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
