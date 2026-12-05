@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Model_Perujuk = require('../model/Model_Perujuk.js');
 const Model_Users = require('../model/Model_Users.js');
+const hasTransactionReference = require('../helpers/transactionReferences');
 const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
@@ -304,12 +305,27 @@ router.post("/update/:id", async (req, res) => {
 router.get('/delete/:id', async (req, res, next) => {
     try {
         const id = req.params.id;
+
+        if (await hasTransactionReference('perujuk', id)) {
+            req.flash(
+                'error',
+                'Perujuk tidak dapat dihapus karena sudah digunakan pada transaksi fee rujukan.'
+            );
+            return res.redirect('/perujuk');
+        }
+
         await Model_Perujuk.Delete(id);
         req.flash('success', 'Berhasil menghapus data perujuk');
-        res.redirect('/perujuk');
+        return res.redirect('/perujuk');
     } catch (error) {
-        req.flash("error", "Gagal menghapus data perujuk");
-        res.redirect("/perujuk");
+        console.error('Error menghapus data perujuk:', error);
+        req.flash(
+            'error',
+            error.code === 'ER_ROW_IS_REFERENCED_2' || error.errno === 1451
+                ? 'Perujuk tidak dapat dihapus karena sudah digunakan pada transaksi fee rujukan.'
+                : 'Gagal menghapus data perujuk.'
+        );
+        return res.redirect('/perujuk');
     }
 });
 

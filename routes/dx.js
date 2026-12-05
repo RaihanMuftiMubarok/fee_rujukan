@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Model_DX = require('../model/Model_DX.js');
 const Model_Users = require('../model/Model_Users.js');
+const hasTransactionReference = require('../helpers/transactionReferences');
 const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
@@ -263,12 +264,27 @@ router.post("/update/:id", async (req, res) => {
 router.get('/delete/:id', async (req, res, next) => {
     try {
         const id = req.params.id;
+
+        if (await hasTransactionReference('dx', id)) {
+            req.flash(
+                'error',
+                'Diagnosa tidak dapat dihapus karena sudah digunakan pada transaksi fee rujukan.'
+            );
+            return res.redirect('/dx');
+        }
+
         await Model_DX.Delete(id);
         req.flash('success', 'Berhasil menghapus data dx');
-        res.redirect('/dx');
+        return res.redirect('/dx');
     } catch (error) {
-        req.flash("error", "Gagal menghapus data dx");
-        res.redirect("/dx");
+        console.error('Error menghapus data diagnosa:', error);
+        req.flash(
+            'error',
+            error.code === 'ER_ROW_IS_REFERENCED_2' || error.errno === 1451
+                ? 'Diagnosa tidak dapat dihapus karena sudah digunakan pada transaksi fee rujukan.'
+                : 'Gagal menghapus data diagnosa.'
+        );
+        return res.redirect('/dx');
     }
 });
 

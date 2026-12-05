@@ -6,6 +6,10 @@
     <div class="alert alert-danger" role="alert">
         <%= messages.failure %>
     </div>
+<% } else if (messages.error) { %>
+    <div class="alert alert-danger" role="alert">
+        <%= messages.error %>
+    </div>
 <% } else if (messages.invalid) { %>
     <div class="alert alert-danger" role="alert">
         <%= messages.invalid %>

@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Model_Ruang = require('../model/Model_Ruang.js');
 const Model_Users = require('../model/Model_Users.js');
+const hasTransactionReference = require('../helpers/transactionReferences');
 const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
@@ -223,12 +224,27 @@ router.post("/update/:id", async (req, res) => {
 router.get('/delete/:id', async (req, res, next) => {
     try {
         const id = req.params.id;
+
+        if (await hasTransactionReference('ruang', id)) {
+            req.flash(
+                'error',
+                'Ruang tidak dapat dihapus karena sudah digunakan pada transaksi fee rujukan.'
+            );
+            return res.redirect('/ruang');
+        }
+
         await Model_Ruang.Delete(id);
         req.flash('success', 'Berhasil menghapus data ruang');
-        res.redirect('/ruang');
+        return res.redirect('/ruang');
     } catch (error) {
-        req.flash("error", "Gagal menghapus data ruang");
-        res.redirect("/ruang");
+        console.error('Error menghapus data ruang:', error);
+        req.flash(
+            'error',
+            error.code === 'ER_ROW_IS_REFERENCED_2' || error.errno === 1451
+                ? 'Ruang tidak dapat dihapus karena sudah digunakan pada transaksi fee rujukan.'
+                : 'Gagal menghapus data ruang.'
+        );
+        return res.redirect('/ruang');
     }
 });
 
